@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>elateSketch — Studio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 19l7-7 3 3-7 7-3-3z" />
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+            <path d="M2 2l7.586 7.586" />
+            <circle cx="11" cy="11" r="2" />
+          </svg>
+          <span class="brand-name">elateSketch</span>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="action-group">
+          <button id="btn-new" class="top-btn" title="New Document (Ctrl+N)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            <span>New</span>
+          </button>
+          <button id="btn-open" class="top-btn" title="Open Project (.elatesketch) or Image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>Open</span>
+          </button>
+          <input type="file" id="file-input" accept=".elatesketch,.json,image/*" hidden />
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="action-group">
+          <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="zoom-controls">
+          <button id="btn-zoom-out" class="icon-btn" title="Zoom Out (-)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <button id="btn-zoom-reset" class="zoom-readout" title="Click to Fit Canvas">100%</button>
+          <button id="btn-zoom-in" class="icon-btn" title="Zoom In (+)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-clear" class="top-btn danger-ghost" title="Clear Active Layer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Clear</span>
+        </button>
+        <button id="btn-export" class="top-btn primary" title="Export Artwork (Ctrl+S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export</span>
+        </button>
+        <div class="divider-v"></div>
+        <button id="btn-toggle-inspector" class="icon-btn active" title="Toggle Properties &amp; Layers Panel (])">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Tool Dock -->
+      <aside class="tool-dock" aria-label="Drawing Tools">
+        <button class="tool-btn" data-tool="select" title="Select &amp; Move (V)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="pan" title="Pan Canvas (H or Space+Drag)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        </button>
+
+        <div class="dock-sep"></div>
+
+        <button class="tool-btn active" data-tool="brush" title="Brushes (B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L14 19"/><path d="M6 11l7 7"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="shape" title="Shapes (S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="M16 3l5 7H11l5-7z"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="text" title="Text (T)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="fill" title="Fill / Bucket (G)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M5 2l5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4z"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="eyedropper" title="Color Picker (I)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3L15 6z"/></svg>
+        </button>
+      </aside>
+
+      <!-- Canvas Viewport -->
+      <main class="canvas-stage" id="canvas-stage">
+        <canvas id="main-canvas"></canvas>
+
+        <!-- Floating inline text input overlay -->
+        <div id="text-editor-overlay" class="text-editor-overlay hidden">
+          <textarea id="text-editor-input" rows="1" placeholder="Type text..."></textarea>
+          <div class="text-editor-actions">
+            <button id="btn-text-commit" class="mini-btn primary">Done</button>
+            <button id="btn-text-cancel" class="mini-btn">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Status Pill -->
+        <div class="status-pill" id="status-pill">
+          <span id="status-coords">0, 0</span>
+          <span class="sep">•</span>
+          <span id="status-doc">1280 × 800</span>
+        </div>
+
+        <!-- Edge Re-open Handle (visible when right panel is collapsed) -->
+        <button id="btn-expand-inspector" class="panel-reopen-tab hidden" title="Show Properties &amp; Layers Panel (])">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </main>
+
+      <!-- Right Inspector & Layers Sidebar -->
+      <aside class="inspector-panel" id="inspector-panel">
+        <!-- Tool Properties Section -->
+        <section class="panel-section" id="tool-properties">
+          <div class="panel-header">
+            <h2 id="prop-title">Brush</h2>
+          </div>
+
+          <!-- Brush Type Selector (visible when tool=brush) -->
+          <div class="prop-group" id="group-brush-type">
+            <label class="prop-label">Brush Preset</label>
+            <div class="preset-grid">
+              <button class="preset-btn active" data-brush="pen">Pen</button>
+              <button class="preset-btn" data-brush="calligraphy">Calligraphy</button>
+              <button class="preset-btn" data-brush="marker">Marker</button>
+              <button class="preset-btn" data-brush="spray">Spray</button>
+              <button class="preset-btn" data-brush="sketchy">Sketchy</button>
+            </div>
+          </div>
+
+          <!-- Shape Type Selector (visible when tool=shape) -->
+          <div class="prop-group hidden" id="group-shape-type">
+            <label class="prop-label">Shape</label>
+            <div class="preset-grid">
+              <button class="preset-btn active" data-shape="rect">Rect</button>
+              <button class="preset-btn" data-shape="ellipse">Ellipse</button>
+              <button class="preset-btn" data-shape="line">Line</button>
+              <button class="preset-btn" data-shape="arrow">Arrow</button>
+              <button class="preset-btn" data-shape="star">Star</button>
+              <button class="preset-btn" data-shape="triangle">Triangle</button>
+            </div>
+          </div>
+
+          <!-- Text Options (visible when tool=text) -->
+          <div class="prop-group hidden" id="group-text-opts">
+            <label class="prop-label">Font</label>
+            <select id="select-font" class="panel-select">
+              <option value="Inter, system-ui, sans-serif">Sans Serif</option>
+              <option value="Georgia, serif">Serif</option>
+              <option value="'Courier New', monospace">Monospace</option>
+              <option value="'Comic Sans MS', cursive">Handwritten</option>
+            </select>
+            <div class="slider-row" style="margin-top:8px;">
+              <label class="prop-label">Size <span id="val-font-size">32px</span></label>
+              <input type="range" id="range-font-size" min="12" max="144" value="32" />
+            </div>
+          </div>
+
+          <!-- Stroke / Fill Colors -->
+          <div class="prop-group" id="group-colors">
+            <div class="color-row">
+              <div class="color-field">
+                <label class="prop-label" id="label-stroke-color">Color</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="input-stroke-color" value="#1e293b" />
+                  <span id="hex-stroke">#1E293B</span>
+                </div>
+              </div>
+              <div class="color-field hidden" id="field-fill-color">
+                <label class="prop-label">Fill</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="input-fill-color" value="#3b82f6" />
+                  <label class="toggle-chip" title="Toggle Fill">
+                    <input type="checkbox" id="chk-fill-enabled" checked />
+                    <span>On</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Swatches -->
+            <div class="swatch-grid" id="swatch-grid"></div>
+          </div>
+
+          <!-- Size & Opacity -->
+          <div class="prop-group" id="group-size">
+            <div class="slider-row">
+              <label class="prop-label">Size <span id="val-size">6px</span></label>
+              <input type="range" id="range-size" min="1" max="100" value="6" />
+            </div>
+            <div class="slider-row">
+              <label class="prop-label">Opacity <span id="val-opacity">100%</span></label>
+              <input type="range" id="range-opacity" min="5" max="100" value="100" />
+            </div>
+          </div>
+
+          <!-- Selected Object Actions (visible when tool=select & object selected) -->
+          <div class="prop-group hidden" id="group-selection-actions">
+            <label class="prop-label">Selected Item</label>
+            <div class="btn-row">
+              <button id="btn-dup-obj" class="mini-btn">Duplicate</button>
+              <button id="btn-del-obj" class="mini-btn danger">Delete</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Layers Section -->
+        <section class="panel-section layers-section">
+          <div class="panel-header">
+            <h2>Layers</h2>
+            <div class="layer-actions">
+              <button id="btn-add-layer" class="icon-btn-sm" title="Add Layer">+</button>
+              <button id="btn-dup-layer" class="icon-btn-sm" title="Duplicate Layer">⧉</button>
+              <button id="btn-del-layer" class="icon-btn-sm" title="Delete Layer">🗑</button>
+            </div>
+          </div>
+          <div class="layers-list" id="layers-list"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- New Document Modal -->
+  <div id="modal-new" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>New Sketch</h3>
+        <button class="modal-close" data-close="modal-new">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-cards">
+          <button class="doc-preset" data-w="1280" data-h="800">
+            <strong>Default Studio</strong>
+            <span>1280 × 800</span>
+          </button>
+          <button class="doc-preset" data-w="1920" data-h="1080">
+            <strong>Full HD</strong>
+            <span>1920 × 1080</span>
+          </button>
+          <button class="doc-preset" data-w="1080" data-h="1080">
+            <strong>Square</strong>
+            <span>1080 × 1080</span>
+          </button>
+          <button class="doc-preset" data-w="800" data-h="1131">
+            <strong>A4 Portrait</strong>
+            <span>800 × 1131</span>
+          </button>
+        </div>
+        <div class="form-row">
+          <label>Width <input type="number" id="new-width" value="1280" min="100" max="4096" /></label>
+          <label>Height <input type="number" id="new-height" value="800" min="100" max="4096" /></label>
+        </div>
+        <div class="form-row">
+          <label>Background
+            <select id="new-bg">
+              <option value="#ffffff">White</option>
+              <option value="#0f172a">Dark Slate</option>
+              <option value="transparent">Transparent</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="mini-btn" data-close="modal-new">Cancel</button>
+        <button id="btn-create-doc" class="mini-btn primary">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="modal-export" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Export Artwork</h3>
+        <button class="modal-close" data-close="modal-export">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Filename
+            <input type="text" id="export-filename" value="elate-sketch" />
+          </label>
+        </div>
+        <div class="export-options">
+          <button class="export-fmt-btn" data-fmt="png">
+            <strong>PNG Image</strong>
+            <span>Lossless with transparency</span>
+          </button>
+          <button class="export-fmt-btn" data-fmt="jpeg">
+            <strong>JPEG Image</strong>
+            <span>Compact flattened image</span>
+          </button>
+          <button class="export-fmt-btn" data-fmt="json">
+            <strong>Project File (.elatesketch)</strong>
+            <span>Preserves all layers &amp; strokes</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/brushes.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
