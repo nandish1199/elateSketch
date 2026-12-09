@@ -208,7 +208,13 @@ class ElateSketchApp {
       const bg = newBgSelect.value === 'transparent' ? 'transparent' : newBgColorInput.value;
       const fullBg = bg !== 'transparent' && newFullBg.checked;
       this.state.initDocument(w, h, bg, fullBg);
-      this.renderer.fitToScreen();
+      if (fullBg) {
+        this.state.viewport.zoom = 1;
+        this.state.viewport.panX = 0;
+        this.state.viewport.panY = 0;
+      } else {
+        this.renderer.fitToScreen();
+      }
       this.syncUI();
       this.renderer.render();
       document.getElementById('modal-new').classList.add('hidden');

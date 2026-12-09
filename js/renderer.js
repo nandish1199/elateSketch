@@ -106,14 +106,47 @@ class SketchRenderer {
     if (fullBackground && background !== 'transparent') {
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, this.stageWidth, this.stageHeight);
-    }
 
-    // Transform into document space
-    ctx.translate(panX, panY);
-    ctx.scale(zoom, zoom);
+      // Composite each visible layer across the entire viewport (no paper clipping)
+      if (this.layerCanvas.width !== this.canvas.width || this.layerCanvas.height !== this.canvas.height) {
+        this.layerCanvas.width = this.canvas.width;
+        this.layerCanvas.height = this.canvas.height;
+      }
 
-    // Document drop shadow (only when not covering the entire background)
-    if (!fullBackground || background === 'transparent') {
+      const lctx = this.layerCtx;
+      for (const layer of layers) {
+        if (!layer.visible) continue;
+        lctx.save();
+        lctx.setTransform(1, 0, 0, 1, 0, 0);
+        lctx.clearRect(0, 0, this.layerCanvas.width, this.layerCanvas.height);
+        lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        lctx.translate(panX, panY);
+        lctx.scale(zoom, zoom);
+
+        for (const item of layer.items) {
+          this.renderItem(lctx, item);
+        }
+        if (previewItem && layer.id === activeLayerId) {
+          this.renderItem(lctx, previewItem);
+        }
+        lctx.restore();
+
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = layer.opacity ?? 1;
+        ctx.drawImage(this.layerCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      // Transform into document space for selection box
+      ctx.translate(panX, panY);
+      ctx.scale(zoom, zoom);
+    } else {
+      // Transform into document space
+      ctx.translate(panX, panY);
+      ctx.scale(zoom, zoom);
+
+      // Document drop shadow
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
       ctx.shadowBlur = 28 / zoom;
@@ -121,50 +154,50 @@ class SketchRenderer {
       ctx.fillStyle = background === 'transparent' ? '#ffffff' : background;
       ctx.fillRect(0, 0, width, height);
       ctx.restore();
-    }
 
-    // Background fill or checkerboard
-    if (background === 'transparent') {
-      ctx.fillStyle = this.checkerPattern;
-      ctx.fillRect(0, 0, width, height);
-    } else {
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, width, height);
-    }
-
-    // Clip to document bounds
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, width, height);
-    ctx.clip();
-
-    // Ensure offscreen layer buffer matches document size
-    if (this.layerCanvas.width !== width || this.layerCanvas.height !== height) {
-      this.layerCanvas.width = width;
-      this.layerCanvas.height = height;
-    }
-
-    // Composite each visible layer
-    for (const layer of layers) {
-      if (!layer.visible) continue;
-      const lctx = this.layerCtx;
-      lctx.clearRect(0, 0, width, height);
-
-      for (const item of layer.items) {
-        this.renderItem(lctx, item);
+      // Background fill or checkerboard
+      if (background === 'transparent') {
+        ctx.fillStyle = this.checkerPattern;
+        ctx.fillRect(0, 0, width, height);
+      } else {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, width, height);
       }
 
-      if (previewItem && layer.id === activeLayerId) {
-        this.renderItem(lctx, previewItem);
-      }
-
+      // Clip to document bounds
       ctx.save();
-      ctx.globalAlpha = layer.opacity ?? 1;
-      ctx.drawImage(this.layerCanvas, 0, 0);
-      ctx.restore();
-    }
+      ctx.beginPath();
+      ctx.rect(0, 0, width, height);
+      ctx.clip();
 
-    ctx.restore(); // end clip
+      // Ensure offscreen layer buffer matches document size
+      if (this.layerCanvas.width !== width || this.layerCanvas.height !== height) {
+        this.layerCanvas.width = width;
+        this.layerCanvas.height = height;
+      }
+
+      // Composite each visible layer
+      for (const layer of layers) {
+        if (!layer.visible) continue;
+        const lctx = this.layerCtx;
+        lctx.clearRect(0, 0, width, height);
+
+        for (const item of layer.items) {
+          this.renderItem(lctx, item);
+        }
+
+        if (previewItem && layer.id === activeLayerId) {
+          this.renderItem(lctx, previewItem);
+        }
+
+        ctx.save();
+        ctx.globalAlpha = layer.opacity ?? 1;
+        ctx.drawImage(this.layerCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      ctx.restore(); // end clip
+    }
 
     // Selection bounding box
     if (this.state.selectedItemId && this.state.tool === 'select') {
@@ -204,31 +237,63 @@ class SketchRenderer {
    * Render flattened document to an offscreen canvas (for export or flood fill).
    */
   renderFlattened(forceOpaqueBg = false) {
-    const { width, height, background, layers } = this.state.doc;
+    const { width, height, background, fullBackground, layers } = this.state.doc;
+
+    let minX = 0;
+    let minY = 0;
+    let outW = width;
+    let outH = height;
+
+    if (fullBackground && background !== 'transparent') {
+      const stageW = Math.max(width, Math.ceil(this.stageWidth || width));
+      const stageH = Math.max(height, Math.ceil(this.stageHeight || height));
+      let maxX = stageW;
+      let maxY = stageH;
+      for (const layer of layers) {
+        if (!layer.visible) continue;
+        for (const item of layer.items) {
+          const b = getItemBounds(item);
+          if (b.w > 0 || b.h > 0) {
+            minX = Math.min(minX, Math.floor(b.x));
+            minY = Math.min(minY, Math.floor(b.y));
+            maxX = Math.max(maxX, Math.ceil(b.x + b.w));
+            maxY = Math.max(maxY, Math.ceil(b.y + b.h));
+          }
+        }
+      }
+      outW = maxX - minX;
+      outH = maxY - minY;
+    }
+
     const out = document.createElement('canvas');
-    out.width = width;
-    out.height = height;
+    out.width = outW;
+    out.height = outH;
     const ctx = out.getContext('2d');
 
     if (background !== 'transparent') {
       ctx.fillStyle = background;
-      ctx.fillRect(0, 0, width, height);
+      ctx.fillRect(0, 0, outW, outH);
     } else if (forceOpaqueBg) {
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
+      ctx.fillRect(0, 0, outW, outH);
     }
 
-    if (this.layerCanvas.width !== width || this.layerCanvas.height !== height) {
-      this.layerCanvas.width = width;
-      this.layerCanvas.height = height;
+    if (this.layerCanvas.width !== outW || this.layerCanvas.height !== outH) {
+      this.layerCanvas.width = outW;
+      this.layerCanvas.height = outH;
     }
 
     for (const layer of layers) {
       if (!layer.visible) continue;
-      this.layerCtx.clearRect(0, 0, width, height);
+      this.layerCtx.save();
+      this.layerCtx.setTransform(1, 0, 0, 1, 0, 0);
+      this.layerCtx.clearRect(0, 0, outW, outH);
+      this.layerCtx.translate(-minX, -minY);
       for (const item of layer.items) {
         this.renderItem(this.layerCtx, item);
       }
+      this.layerCtx.restore();
+
       ctx.save();
       ctx.globalAlpha = layer.opacity ?? 1;
       ctx.drawImage(this.layerCanvas, 0, 0);
