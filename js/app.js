@@ -17,6 +17,9 @@ class ElateSketchApp {
 
     this.initUI();
     this.bindEvents();
+    if (window.innerWidth <= 768) {
+      this.toggleInspector(true);
+    }
     this.handleResize();
     this.renderer.fitToScreen();
     this.syncUI();

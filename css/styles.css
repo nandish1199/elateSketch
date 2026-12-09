@@ -824,3 +824,69 @@ input[type="range"]::-webkit-slider-thumb {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* Mobile & Tablet Responsiveness */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .topbar-left,
+  .topbar-center,
+  .topbar-right {
+    gap: 4px;
+  }
+
+  .topbar-right {
+    flex-shrink: 0;
+  }
+
+  .divider-v {
+    display: none;
+  }
+
+  .top-btn {
+    padding: 6px;
+  }
+
+  .top-btn span {
+    display: none;
+  }
+
+  .zoom-readout {
+    min-width: 40px;
+    font-size: 11px;
+    padding: 4px;
+  }
+
+  .tool-dock {
+    width: 46px;
+    padding: 8px 4px;
+    gap: 4px;
+  }
+
+  .tool-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .inspector-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-name {
+    display: none;
+  }
+
+  .topbar-center {
+    display: none;
+  }
+}
