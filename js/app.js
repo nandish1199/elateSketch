@@ -182,11 +182,29 @@ class ElateSketchApp {
       });
     });
 
+    const newBgSelect = document.getElementById('new-bg');
+    const newBgColorInput = document.getElementById('new-bg-color');
+    const newBgColorWrap = document.getElementById('new-bg-color-wrap');
+    const newBgHex = document.getElementById('new-bg-hex');
+    const newFullBg = document.getElementById('new-full-bg');
+
+    newBgSelect.addEventListener('change', () => {
+      const isTransparent = newBgSelect.value === 'transparent';
+      newBgColorWrap.classList.toggle('hidden', isTransparent);
+      newFullBg.disabled = isTransparent;
+      if (isTransparent) newFullBg.checked = false;
+    });
+
+    newBgColorInput.addEventListener('input', e => {
+      newBgHex.textContent = e.target.value.toUpperCase();
+    });
+
     document.getElementById('btn-create-doc').addEventListener('click', () => {
       const w = clamp(Number(document.getElementById('new-width').value) || 1280, 100, 4096);
       const h = clamp(Number(document.getElementById('new-height').value) || 800, 100, 4096);
-      const bg = document.getElementById('new-bg').value;
-      this.state.initDocument(w, h, bg);
+      const bg = newBgSelect.value === 'transparent' ? 'transparent' : newBgColorInput.value;
+      const fullBg = bg !== 'transparent' && newFullBg.checked;
+      this.state.initDocument(w, h, bg, fullBg);
       this.renderer.fitToScreen();
       this.syncUI();
       this.renderer.render();

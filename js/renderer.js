@@ -96,25 +96,32 @@ class SketchRenderer {
   render(previewItem = null) {
     const ctx = this.ctx;
     const dpr = this.dpr || 1;
-    const { width, height, background, layers, activeLayerId } = this.state.doc;
+    const { width, height, background, fullBackground, layers, activeLayerId } = this.state.doc;
     const { zoom, panX, panY } = this.state.viewport;
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, this.stageWidth, this.stageHeight);
 
+    if (fullBackground && background !== 'transparent') {
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, this.stageWidth, this.stageHeight);
+    }
+
     // Transform into document space
     ctx.translate(panX, panY);
     ctx.scale(zoom, zoom);
 
-    // Document drop shadow
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 28 / zoom;
-    ctx.shadowOffsetY = 8 / zoom;
-    ctx.fillStyle = background === 'transparent' ? '#ffffff' : background;
-    ctx.fillRect(0, 0, width, height);
-    ctx.restore();
+    // Document drop shadow (only when not covering the entire background)
+    if (!fullBackground || background === 'transparent') {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = 28 / zoom;
+      ctx.shadowOffsetY = 8 / zoom;
+      ctx.fillStyle = background === 'transparent' ? '#ffffff' : background;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
 
     // Background fill or checkerboard
     if (background === 'transparent') {

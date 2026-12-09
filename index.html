@@ -279,12 +279,21 @@
         <div class="form-row">
           <label>Background
             <select id="new-bg">
-              <option value="#ffffff">White</option>
-              <option value="#0f172a">Dark Slate</option>
+              <option value="solid" selected>Solid Color</option>
               <option value="transparent">Transparent</option>
             </select>
           </label>
+          <label id="new-bg-color-wrap">Page Color
+            <div class="color-input-wrap" style="height: 32px;">
+              <input type="color" id="new-bg-color" value="#ffffff" />
+              <span id="new-bg-hex">#FFFFFF</span>
+            </div>
+          </label>
         </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="new-full-bg" />
+          <span>Cover entire background in selected color</span>
+        </label>
       </div>
       <div class="modal-footer">
         <button class="mini-btn" data-close="modal-new">Cancel</button>

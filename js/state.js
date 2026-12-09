@@ -41,10 +41,10 @@ class SketchState {
     // Runtime cache for decoded Image/Canvas elements of raster items
     this.rasterCache = new Map();
 
-    this.initDocument(1280, 800, '#ffffff');
+    this.initDocument(1280, 800, '#ffffff', false);
   }
 
-  initDocument(width, height, background = '#ffffff') {
+  initDocument(width, height, background = '#ffffff', fullBackground = false) {
     const baseLayer = {
       id: uid('layer'),
       name: 'Layer 1',
@@ -56,6 +56,7 @@ class SketchState {
       width,
       height,
       background,
+      fullBackground,
       layers: [baseLayer],
       activeLayerId: baseLayer.id,
     };
